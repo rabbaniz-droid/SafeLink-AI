@@ -1,0 +1,26 @@
+{
+  "name": "Random Forest",
+  "dataset": "URL-Phish experimental dataset",
+  "calibrated": true,
+  "split": "group split by registered domain",
+  "n_rows": 115226,
+  "train_rows": 91946,
+  "test_rows": 23280,
+  "train_domains": 61424,
+  "test_domains": 15357,
+  "metrics": {
+    "model": "Random Forest",
+    "accuracy": 0.9416,
+    "precision": 0.9493,
+    "recall": 0.6444,
+    "f1": 0.7677,
+    "roc_auc": 0.9764,
+    "fpr": 0.0061,
+    "brier": 0.0489,
+    "tn": 19676,
+    "fp": 120,
+    "fn": 1239,
+    "tp": 2245
+  },
+  "note": "Offline experimental holdout metrics; not a guarantee of live phishing detection."
+}

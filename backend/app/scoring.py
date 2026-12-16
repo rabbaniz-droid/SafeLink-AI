@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import joblib
 from .features import FEATURE_NAMES, extract_features, heuristic_reasons
+from . import config
 
 class Model:
     def __init__(self, path: Path):
@@ -26,12 +27,12 @@ def decide(url, host, feats, ml_score, ml_meta, intel):
     unavailable = [i["source"] for i in intel if i["status"] in ("unavailable", "error")]
     calibrated = bool(ml_meta.get("calibrated"))
     for i in listed: reasons.insert(0, {"text": f"{i['source']}: {i['detail']}", "source": "Threat intelligence"})
-    if ml_score is not None and ml_score >= .5:
+    if ml_score is not None and ml_score >= config.ML_THRESHOLD:
         reasons.append({"text": f"The ML model scored this URL {ml_score:.0%} likely to be malicious.", "source": "ML model"})
 
     if listed: label = "MALICIOUS"
     elif ml_score is not None and ml_score >= .85: label = "MALICIOUS"
-    elif (ml_score is not None and ml_score >= .5) or h >= .4: label = "SUSPICIOUS"
+    elif (ml_score is not None and ml_score >= config.ML_THRESHOLD) or h >= .4: label = "SUSPICIOUS"
     elif ml_score is not None and ml_score < .2 and h < .2: label = "SAFE"
     else: label = "UNKNOWN"
     if ml_score is None and label == "SAFE": label = "UNKNOWN"

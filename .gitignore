@@ -19,3 +19,9 @@ frontend/dist/
 
 .DS_Store
 Thumbs.db
+
+# External research datasets
+backend/data/external/*
+
+# Experimental ML model (large local artifact)
+backend/models/url_phish_experiment/*.joblib

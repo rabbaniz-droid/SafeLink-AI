@@ -14,3 +14,4 @@ PHISHTANK_FEED = Path(os.getenv("PHISHTANK_FEED", BASE / "data" / "raw" / "phish
 URLHAUS_FEED = Path(os.getenv("URLHAUS_FEED", BASE / "data" / "raw" / "urlhaus.csv"))
 CORS_ORIGINS = [o for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o]
 SCAN_RATE_LIMIT = int(os.getenv("SCAN_RATE_LIMIT_PER_MIN", "20"))
+ML_THRESHOLD = float(os.getenv("ML_THRESHOLD", "0.50"))

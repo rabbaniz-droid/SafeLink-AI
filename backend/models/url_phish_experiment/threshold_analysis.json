@@ -1,0 +1,22 @@
+{
+  "selection_method": "Validation split; maximum recall with FPR <= 2%",
+  "validation_result": {
+    "threshold": 0.39,
+    "precision": 0.8756108396268325,
+    "recall": 0.8510362694300518,
+    "f1": 0.8631486752791767,
+    "fpr": 0.018593532107045622
+  },
+  "untouched_test_result": {
+    "threshold": 0.39,
+    "precision": 0.9000638569604087,
+    "recall": 0.8091274397244547,
+    "f1": 0.8521765417170496,
+    "fpr": 0.015811275005051525,
+    "tn": 19483,
+    "fp": 313,
+    "fn": 665,
+    "tp": 2819
+  },
+  "note": "Offline experiment only; not a guarantee of live detection."
+}
