@@ -1,0 +1,21 @@
+{
+  "name": "Decision Tree",
+  "calibrated": true,
+  "split": "group split by registered domain",
+  "n_rows": 91678,
+  "metrics": {
+    "model": "Decision Tree",
+    "accuracy": 0.9951,
+    "precision": 0.9944,
+    "recall": 0.9884,
+    "f1": 0.9914,
+    "roc_auc": 0.996,
+    "fpr": 0.0022,
+    "brier": 0.0044,
+    "tn": 9894,
+    "fp": 22,
+    "fn": 46,
+    "tp": 3920
+  },
+  "note": "Metrics are from an offline hold-out set, not live traffic."
+}

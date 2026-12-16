@@ -1,0 +1,11 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { @apply bg-navy-900 text-slate-200 font-sans antialiased; }
+h1,h2,h3 { @apply font-display text-white; }
+:focus-visible { outline: 2px solid #2DD4BF; outline-offset: 2px; }
+.card { @apply rounded-xl border border-navy-700 bg-navy-800; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors; }
+.btn-primary { @apply bg-teal text-navy-950 hover:bg-teal/90 disabled:opacity-50; }
+.btn-ghost { @apply border border-navy-600 text-slate-200 hover:bg-navy-700; }
+@keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+.sweep { animation: sweep 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sweep { animation: none; } }
