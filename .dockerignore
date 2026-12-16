@@ -15,7 +15,9 @@ venv
 node_modules
 **/node_modules
 frontend/dist
-backend/data/raw
+backend/data/raw/*
+!backend/data/raw/
+!backend/data/raw/phishtank.csv
 backend/data/processed
 .DS_Store
 Thumbs.db

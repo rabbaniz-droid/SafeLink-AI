@@ -27,6 +27,7 @@ RUN pip install --upgrade pip && \
     pip install -r requirements-prod.txt
 
 COPY backend/app ./backend/app
+COPY backend/data ./backend/data
 COPY backend/models ./backend/models
 
 COPY --from=frontend-build /frontend/dist ./frontend/dist
