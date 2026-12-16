@@ -1,4 +1,4 @@
-"""URL normalisation and feature extraction. Pure functions, no network access."""
+﻿"""URL normalisation and feature extraction. Pure functions, no network access."""
 from __future__ import annotations
 import ipaddress, math, re
 from collections import Counter
@@ -11,8 +11,9 @@ KEYWORDS = ["login","signin","sign-in","verify","verification","update","secure"
             "password","wallet","payment","invoice","suspend","unlock","support","billing","webscr","authenticate","otp","kyc"]
 SUSPICIOUS_EXT = (".exe",".scr",".zip",".rar",".apk",".bat",".cmd",".msi",".jar",".js",".vbs",".iso",".dmg",".ps1",".docm",".xlsm")
 RISKY_TLDS = {"zip","mov","xyz","top","tk","ml","ga","cf","gq","click","country","gdn","loan","work","support","rest","icu","buzz","cyou"}
-MULTI_TLD = {"co.uk","org.uk","com.au","co.in","org.in","net.in","gov.in","ac.in","edu.in","nic.in","co.jp","com.br","com.cn","co.za","com.sg","com.pk"}
 STANDARD_PORTS = {None, 80, 443}
+import tldextract
+TLD_EXTRACT = tldextract.TLDExtract(suffix_list_urls=())
 
 FEATURE_NAMES = ["url_length","hostname_length","num_dots","num_hyphens","num_special_chars","num_digits","num_subdomains",
     "has_ip","has_at","num_keywords","is_shortener","is_https","suspicious_ext","unusual_port","has_punycode",
@@ -57,14 +58,32 @@ def _is_ip(host: str) -> bool:
 
 
 def split_host(host: str) -> tuple[list[str], str, str]:
-    """Return (subdomain labels, registered domain, tld) using a small multi-part TLD list."""
-    if _is_ip(host): return [], host, ""
-    labels = host.lower().split(".")
-    if len(labels) < 2: return [], host, ""
-    tld_len = 2 if ".".join(labels[-2:]) in MULTI_TLD and len(labels) > 2 else 1
-    tld = ".".join(labels[-tld_len:])
-    registered = ".".join(labels[-(tld_len + 1):])
-    return labels[:-(tld_len + 1)], registered, tld
+    """Return subdomains, registered domain and public suffix."""
+    host = host.lower().strip()
+
+    if _is_ip(host):
+        return [], host, ""
+
+    if not host or "." not in host:
+        return [], host, ""
+    result = TLD_EXTRACT(host)
+    if not result.suffix:
+        labels = host.split(".")
+        if len(labels) < 2:
+            return [], host, ""
+
+        return labels[:-1], host, labels[-1]
+
+    registered = result.top_domain_under_public_suffix
+    suffix = result.suffix
+
+    if not registered:
+        return [], host, suffix
+
+    subs = result.subdomain.split(".") if result.subdomain else []
+
+    return subs, registered, suffix
+
 
 
 def _entropy(s: str) -> float:
@@ -79,6 +98,12 @@ def extract_features(url: str) -> dict[str, float]:
     subs, registered, tld = split_host(host)
     low = url.lower()
     path = p.path or ""
+
+    try:
+        port = p.port
+    except ValueError:
+        port = None
+
     reg_label = registered.split(".")[0] if registered else ""
     f = {
         "url_length": len(url), "hostname_length": len(host),
@@ -90,7 +115,7 @@ def extract_features(url: str) -> dict[str, float]:
         "is_shortener": int(host in SHORTENERS or registered in SHORTENERS),
         "is_https": int(p.scheme == "https"),
         "suspicious_ext": int(path.lower().endswith(SUSPICIOUS_EXT)),
-        "unusual_port": int(p.port not in STANDARD_PORTS),
+        "unusual_port": int(port is not None and port not in STANDARD_PORTS),
         "has_punycode": int("xn--" in host), "non_ascii_host": int(any(ord(c) > 127 for c in host)),
         "entropy": round(_entropy(low), 4), "path_length": len(path),
         "num_query_params": len(parse_qsl(p.query, keep_blank_values=True)),
@@ -127,3 +152,4 @@ def heuristic_reasons(f: dict[str, float]) -> list[dict]:
         (f["double_slash_in_path"], "double_slash", "The path contains '//', sometimes used in redirect tricks.", .10),
     ]
     return [{"flag": k, "text": t, "weight": w} for ok, k, t, w in rules if ok]
+
